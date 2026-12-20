@@ -1,15 +1,14 @@
 // sw.js — Service Worker для адаптивной PWA «Подручный ПТО»
-const CACHE_NAME = 'podruchny-pto-pwa-v1.1.1';
+const CACHE_NAME = 'podruchny-pto-pwa-v1.2.0';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.json',
-  './icons/icon-180.png',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
+  './icons/mascot-180.png',
+  './icons/mascot-192.png',
+  './icons/mascot-512.png',
   './icons/mascot.png'
 ];
 
