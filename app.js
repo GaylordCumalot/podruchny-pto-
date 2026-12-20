@@ -4,7 +4,7 @@
 
   const WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbwHPNjbmfZB8_RN9EpW52bStB3YPcaHUPGuWHJ0_Q_kLNaWUTro_h6XEGcrDYp-GwYqsg/exec';
   const APP_VERSION = '23.13';
-  const ENGINE_FOOTER = `Powered by YasperMoglot engine v.${APP_VERSION} Mobile`;
+  const ENGINE_FOOTER = `Powered by YasperMoglot engine v.${APP_VERSION} Web`;
   const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
   const DEFAULT_OBJECTS = ['ГАСУ', 'ГМТУ'];
 
@@ -53,12 +53,12 @@
 
   const VERSION_HISTORY = [
     {
-      ver: 'v23.13 Mobile',
-      title: 'Мобильная PWA-версия (iOS + Android) с именными ссылками',
+      ver: 'v23.13 Web / PWA',
+      title: 'Адаптивная веб-версия (iOS + Android + ПК) с именными ссылками',
       items: [
-        'Полноценное мобильное приложение-справочник для iPhone и Android без VPN и без магазинов приложений.',
-        'Приватный доступ по именным одноразовым ссылкам с привязкой к устройству и мгновенным отзывом.',
-        'Офлайн-кэш базы паспортов в IndexedDB телефона: мгновенный локальный поиск (0 API) работает даже в подвале без связи.',
+        'Адаптивный интерфейс: на телефоне — компактная мобильная оболочка с нижними вкладками; на ПК (>= 900px) — широкое окно с левым обсидиановым сайдбаром и постоянной панелью чатов.',
+        'Приватный доступ по именным одноразовым ссылкам с привязкой к устройству и мгновенным отзывом, без VPN.',
+        'Офлайн-кэш базы паспортов в IndexedDB: мгновенный локальный поиск (0 API) работает даже без связи.',
         'Мультичат с накопительной памятью беседы, быстрыми вопросами, сверкой СП/ГОСТ и кликабельными источниками Google Drive.'
       ]
     },
@@ -857,6 +857,8 @@
     $('homeUserBadge').textContent = `👤 ${name}`;
     $('homeObjName').textContent = state.activeObject;
     $('drawerObjName').textContent = state.activeObject;
+    const sbUser = $('sbUserChip');
+    if (sbUser) sbUser.textContent = `👤 ${name}`;
   }
 
   function updateOfflineBadge() {
@@ -938,10 +940,11 @@
 
   function updateCloudButtonsState() {
     const links = state.linksCache[state.activeObject] || {};
+    const hasVol = Boolean(links.volumes_sheet_url);
     const volBtn = $('btnOpenVolumes');
-    if (volBtn) {
-      volBtn.classList.toggle('hidden', !links.volumes_sheet_url);
-    }
+    if (volBtn) volBtn.classList.toggle('hidden', !hasVol);
+    const sbVolBtn = $('sbOpenVolumes');
+    if (sbVolBtn) sbVolBtn.classList.toggle('hidden', !hasVol);
   }
 
   async function openCloudLink(key, label) {
@@ -1128,8 +1131,12 @@
 
   function renderChatScreen(scrollMode = 'bottom') {
     const chat = getActiveChat();
-    $('activeChatTitleShort').textContent = chat.title || 'Новый чат';
+    const titleStr = chat.title || 'Новый чат';
+    $('activeChatTitleShort').textContent = titleStr;
+    const deskTitle = $('desktopChatTitle');
+    if (deskTitle) deskTitle.textContent = `${titleStr} — ${state.activeObject}`;
     updateKbStatsUi();
+    renderChatsDrawerList();
 
     const box = $('chatMessages');
     if (!chat.messages.length) {
@@ -1775,7 +1782,7 @@
     $('tabChat').onclick = () => switchTab('chat');
     $('btnGoChat').onclick = () => switchTab('chat');
 
-    // Cloud buttons
+    // Cloud buttons (Home + Desktop Sidebar)
     $('btnRefreshLinks').onclick = async () => {
       showToast('Обновляю ссылки...');
       await fetchObjectLinks(state.activeObject, false);
@@ -1786,6 +1793,13 @@
     $('btnOpenZdReg').onclick = () => openCloudLink('zd_registry_url', 'Реестр ЗД');
     $('btnOpenDrive').onclick = () => openCloudLink('drive_folder_url', 'Google Диск');
     $('btnOpenVolumes').onclick = () => openCloudLink('volumes_sheet_url', 'Сводная объёмов');
+
+    if ($('sbOpenIdReg')) $('sbOpenIdReg').onclick = () => openCloudLink('id_registry_url', 'Реестр ИД');
+    if ($('sbOpenZdReg')) $('sbOpenZdReg').onclick = () => openCloudLink('zd_registry_url', 'Реестр ЗД');
+    if ($('sbOpenDrive')) $('sbOpenDrive').onclick = () => openCloudLink('drive_folder_url', 'Google Диск');
+    if ($('sbOpenVolumes')) $('sbOpenVolumes').onclick = () => openCloudLink('volumes_sheet_url', 'Сводная объёмов');
+    if ($('sbReportBug')) $('sbReportBug').onclick = openBugReportModal;
+    if ($('sbVersionBtn')) $('sbVersionBtn').onclick = openVersionHistoryModal;
 
     // Sync KB
     $('btnSyncKbHome').onclick = () => syncKbFromCloud(state.activeObject, false);

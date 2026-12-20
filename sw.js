@@ -1,5 +1,5 @@
-// sw.js — Service Worker для мобильной PWA «Подручный ПТО»
-const CACHE_NAME = 'podruchny-pto-pwa-v1.0.0';
+// sw.js — Service Worker для адаптивной PWA «Подручный ПТО»
+const CACHE_NAME = 'podruchny-pto-pwa-v1.1.0';
 const APP_SHELL = [
   './',
   './index.html',
