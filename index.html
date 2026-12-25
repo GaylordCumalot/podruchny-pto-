@@ -434,29 +434,33 @@
     .org-drop-root.drag-over { border-color: var(--orange); background: var(--orange-soft); color: #9A3412; }
     .org-unassigned-grid { display: flex; flex-direction: column; gap: 8px; }
 
-    /* Visual Org Chart (Top-Down Graphic Tree) */
+    /* Visual Org Chart (Top-Down Graphic Tree + Tandem Pairs) */
     .oc-canvas {
+      position: relative;
       background-color: #F7FAFC;
       background-image: radial-gradient(#D2DEE7 1px, transparent 1px);
       background-size: 18px 18px;
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px 20px 28px;
+      padding: 16px 20px 28px;
       overflow: auto;
       max-height: min(72vh, 720px);
       box-shadow: inset 0 1px 4px rgba(14,42,53,.04);
       margin-bottom: 16px;
     }
-    .oc-stage { display: inline-flex; justify-content: center; gap: 28px; min-width: 100%; align-items: flex-start; }
-    .oc-zoom-bar { display: inline-flex; align-items: center; gap: 2px; background: #EDF2F5; border-radius: 9px; padding: 2px; }
-    .oc-zoom-bar button { border: none; background: transparent; color: var(--teal-dark); font-size: 12px; font-weight: 700; min-width: 28px; height: 26px; border-radius: 7px; cursor: pointer; padding: 0 6px; }
-    .oc-zoom-bar button:hover { background: var(--surface); }
+    .oc-canvas-top { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .oc-stat-chip { font-size: 11.5px; font-weight: 600; color: var(--text-muted); background: rgba(255,255,255,.94); border: 1px solid var(--border); border-radius: 9px; padding: 4px 10px; box-shadow: 0 1px 2px rgba(14,42,53,.04); }
+    .oc-stat-chip strong { color: var(--text); }
+    .oc-stage { display: inline-flex; justify-content: center; gap: 28px; min-width: 100%; align-items: flex-start; padding: 4px 8px 8px; }
+    .oc-zoom-bar { display: inline-flex; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 2px; }
+    .oc-zoom-bar button { border: none; background: transparent; color: var(--teal-dark); font-size: 12px; font-weight: 700; min-width: 28px; height: 28px; border-radius: 7px; cursor: pointer; padding: 0 7px; }
+    .oc-zoom-bar button:hover { background: #EDF2F5; }
     .oc-tree, .oc-tree ul { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; }
-    .oc-tree ul { padding-top: 22px; position: relative; }
-    .oc-tree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 22px 10px 0 10px; }
+    .oc-tree ul { padding-top: 24px; position: relative; }
+    .oc-tree li { display: flex; flex-direction: column; align-items: center; position: relative; padding: 24px 10px 0 10px; }
     .oc-tree > li { padding-top: 0; }
     .oc-tree li::before, .oc-tree li::after {
-      content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 22px;
+      content: ''; position: absolute; top: 0; right: 50%; width: 50%; height: 24px;
       border-top: 2px solid #B7CBD8;
     }
     .oc-tree li::after { right: auto; left: 50%; border-left: 2px solid #B7CBD8; }
@@ -468,16 +472,16 @@
     .oc-tree li:first-child::after { border-radius: 8px 0 0 0; }
     .oc-tree ul::before {
       content: ''; position: absolute; top: 0; left: 50%;
-      border-left: 2px solid #B7CBD8; width: 0; height: 22px;
+      border-left: 2px solid #B7CBD8; width: 0; height: 24px;
       transform: translateX(-1px);
     }
     .oc-tree li.collapsed > ul { display: none; }
 
     .oc-card {
-      width: 236px; background: var(--surface); border: 1px solid var(--border);
+      width: 268px; background: var(--surface); border: 1px solid var(--border);
       border-top: 4px solid var(--teal-dark); border-radius: 12px;
-      padding: 10px 11px 9px; box-shadow: 0 3px 10px rgba(14,42,53,.07);
-      display: flex; flex-direction: column; gap: 6px; text-align: left; position: relative;
+      padding: 11px 12px 10px; box-shadow: 0 3px 10px rgba(14,42,53,.06);
+      display: flex; flex-direction: column; gap: 8px; text-align: left; position: relative;
       transition: transform .14s, box-shadow .14s, border-color .14s, background .14s;
     }
     .oc-card:hover { box-shadow: 0 6px 18px rgba(0,70,90,.12); }
@@ -490,32 +494,80 @@
     .oc-card.drag-over { border-color: var(--orange); border-top-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 3px rgba(244,130,33,.25); transform: translateY(-2px); }
     .oc-card[draggable="true"] { cursor: grab; }
     .oc-card[draggable="true"]:active { cursor: grabbing; }
-    .oc-card-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .oc-card-badges { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
-    .oc-drag-dots { color: #B4C6D2; font-size: 13px; letter-spacing: -1px; user-select: none; line-height: 1; flex-shrink: 0; }
-    .oc-card-name { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.28; }
-    .oc-card-role { font-size: 11.8px; color: var(--text-muted); line-height: 1.3; }
-    .oc-card-controls { display: flex; flex-direction: column; gap: 5px; margin-top: 3px; padding-top: 7px; border-top: 1px dashed #E2EBF0; }
-    .oc-mgr-select { width: 100%; height: 28px; font-size: 11.5px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--border-strong); background: #FBFDFF; color: var(--text); }
+    .oc-card-main { display: flex; align-items: flex-start; gap: 10px; }
+    .oc-avatar {
+      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; letter-spacing: .02em;
+      background: #E6F2F6; color: #00465A; border: 1px solid #C8DFE8;
+    }
+    .oc-avatar.gasu { background: #E3F3F7; color: #165D75; border-color: #BDE0EA; }
+    .oc-avatar.gmtu { background: #FFF2E6; color: #A84F05; border-color: #F8D2AE; }
+    .oc-card-title-wrap { min-width: 0; flex: 1; }
+    .oc-card-name { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.28; }
+    .oc-card-role { font-size: 11.5px; color: var(--text-muted); line-height: 1.3; margin-top: 2px; }
+    .oc-drag-dots { color: #B4C6D2; font-size: 13px; letter-spacing: -1px; user-select: none; line-height: 1; flex-shrink: 0; padding-top: 2px; }
+    .oc-card-foot { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .oc-branch-pill { font-size: 11px; font-weight: 600; color: #4A6370; background: #F1F5F8; border: 1px solid #DCE4EA; border-radius: 7px; padding: 2px 7px; white-space: nowrap; }
+    .oc-inline-btn { border: 1px solid #DCE4EA; background: #FFFFFF; color: var(--text); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 7px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; height: 24px; white-space: nowrap; }
+    .oc-inline-btn:hover { background: #F0F6F9; border-color: var(--teal-light); color: var(--teal-dark); }
+    .oc-card-mgr-row { display: flex; align-items: center; gap: 5px; padding-top: 6px; border-top: 1px dashed #E5EDF2; }
+    .oc-mgr-select { width: 100%; height: 26px; font-size: 11px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--border-strong); background: #FBFDFF; color: var(--text); }
     .oc-mgr-select:focus { outline: none; border-color: var(--teal-mid); background: #fff; }
-    .oc-card-btns { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
-    .oc-card-btns .btn-sm { padding: 3px 8px; font-size: 11px; height: 25px; flex: 1; justify-content: center; }
     .oc-collapse-btn {
-      margin-top: 4px; align-self: center; border: 1px solid #C5DAE4; background: #EDF5F8;
+      margin-top: 2px; align-self: center; border: 1px solid #C5DAE4; background: #EDF5F8;
       color: var(--teal-dark); font-size: 11px; font-weight: 700; padding: 2px 10px;
       border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
     }
     .oc-collapse-btn:hover { background: #DCECF2; border-color: var(--teal-mid); }
-    .oc-unassigned-tray { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
-    .oc-unassigned-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin-top: 10px; }
-    .oc-unassigned-grid .oc-card { width: 100%; border-top-color: #9FB4C2; }
+
+    /* Tandem (Paired Interchangeable Managers) */
+    .oc-tandem {
+      background: #EEF6F9;
+      border: 1.5px dashed #7AB0C6;
+      border-radius: 16px;
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(33,120,148,.07);
+    }
+    .oc-tandem-label {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #E1F0F6; border: 1px solid #B6D7E5; color: #0E4D63;
+      font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .oc-tandem-row { display: flex; align-items: center; gap: 10px; }
+    .oc-tandem-swap {
+      width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid #539CBC; background: #FFFFFF; color: #00465A;
+      font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 2px 6px rgba(0,70,90,.1); transition: background .14s, transform .14s;
+    }
+    .oc-tandem-swap:hover { background: #FFF4EB; border-color: var(--orange); color: #9A3412; transform: scale(1.06); }
+    .oc-pair-badge { font-size: 11px; font-weight: 600; color: #0E4D63; background: #E4F2F7; border: 1px solid #B8D9E6; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+
+    .oc-unassigned-tray { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+    .oc-unassigned-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .oc-unassigned-item {
+      width: 252px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 11px; display: flex; flex-direction: column; gap: 7px;
+      box-shadow: 0 1px 3px rgba(14,42,53,.04); transition: border-color .14s, box-shadow .14s;
+    }
+    .oc-unassigned-item[draggable="true"] { cursor: grab; }
+    .oc-unassigned-item:hover { border-color: var(--teal-light); box-shadow: 0 4px 10px rgba(0,70,90,.08); }
+    .oc-unassigned-item.drag-over { border-color: var(--orange); background: var(--orange-soft); }
 
     @media (max-width: 720px) {
       .org-children { margin-left: 12px; padding-left: 10px; }
       .org-children > .org-branch > .org-node::before { left: -12px; width: 10px; }
       .org-node-controls { width: 100%; justify-content: flex-start; }
       .org-mgr-select { flex: 1 1 180px; max-width: 100%; }
-      .oc-canvas { padding: 14px 10px 18px; }
+      .oc-canvas { padding: 12px 10px 18px; }
+      .oc-tandem-row { flex-direction: column; }
+      .oc-unassigned-item { width: 100%; }
     }
   </style>
 </head>
@@ -590,6 +642,7 @@
       <div class="field"><label for="employeeEmail">Email</label><input id="employeeEmail" type="email"></div>
       <div class="field"><label for="employeeStatus">Статус</label><select id="employeeStatus"><option value="активен">активен</option><option value="уволен">уволен</option></select></div>
       <div class="field"><label for="employeeManager">Руководитель (для прав подчинённых)</label><select id="employeeManager"><option value="">— Не указан —</option></select></div>
+      <div class="field"><label for="employeePair">Взаимозаменяемый руководитель (в паре, общие подчинённые)</label><select id="employeePair"><option value="">— Нет пары —</option></select></div>
       <div class="drawer-footer"><button type="button" class="btn btn-ghost" id="cancelEmployeeDrawerBtn">Отмена</button><button type="submit" class="btn btn-orange">Сохранить</button></div>
     </form>
   </div>
@@ -860,6 +913,7 @@
         email: String(e.email || e['Email'] || e['почта'] || '').trim(),
         status: String(e.status || e['статус'] || e['Статус'] || 'активен').trim(),
         manager_id: String(e.manager_id || e.managerId || '').trim(),
+        pair_id: String(e.pair_id || e.pairId || '').trim(),
         updated: String(e.updated || e['обновлено'] || '').trim()
       };
     }
@@ -1010,6 +1064,15 @@
 
     function getUserPerms() { return (currentSession && currentSession.permissions) || null; }
     function isAdminUser() { return Boolean(getUserPerms()?.['admin.invites'] === true); }
+    function canAccessStructure() {
+      if (!API_CONFIG.authRequired) return true;
+      if (!currentSession || !currentSession.token) return false;
+      if (isAdminUser()) return true;
+      const empId = String(currentSession.employee_id || currentSession.user?.employee_id || '').trim();
+      if (empId === 'emp-01') return true;
+      const nameKey = normalizeName(currentSession.user?.name || '').toLowerCase().replace(/ё/g, 'е');
+      return nameKey.includes('горбачев александр');
+    }
     function canRead(section) {
       if (!API_CONFIG.authRequired) return true;
       const p = getUserPerms();
@@ -1334,10 +1397,62 @@
       return result;
     }
 
+    function getEmployeeInitials(name) {
+      const parts = normalizeName(name).split(/\s+/).filter(Boolean);
+      if (!parts.length) return '??';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function syncEmployeePairLocally(empId, rawNewPairId) {
+      const cleanId = String(empId || '').trim();
+      const newPairId = (String(rawNewPairId || '').trim() === cleanId) ? '' : String(rawNewPairId || '').trim();
+      const emp = (employees || []).find((x) => x.id === cleanId);
+      const partner = newPairId ? (employees || []).find((x) => x.id === newPairId) : null;
+      const sharedMgr = (emp && emp.manager_id) || (partner && partner.manager_id) || '';
+      employees = (employees || []).map((x) => {
+        if (x.id === cleanId) {
+          return Object.assign({}, x, { pair_id: newPairId, manager_id: x.manager_id || sharedMgr });
+        }
+        if (newPairId && x.id === newPairId) {
+          return Object.assign({}, x, { pair_id: cleanId, manager_id: x.manager_id || sharedMgr });
+        }
+        if (x.pair_id === cleanId || (newPairId && x.pair_id === newPairId)) {
+          return Object.assign({}, x, { pair_id: '' });
+        }
+        return x;
+      });
+    }
+
+    async function updateEmployeePairQuick(empId, newPairId) {
+      const emp = (employees || []).find((x) => x.id === empId);
+      if (!emp) return;
+      if (!canEdit('employees') && !canAccessStructure()) {
+        showToast('Нет прав на изменение пары руководителей');
+        return;
+      }
+      const cleanPair = String(newPairId || '').trim();
+      if (cleanPair === emp.id) return;
+      if (cleanPair && (getEmployeeDescendantIds(emp.id).has(cleanPair) || getEmployeeDescendantIds(cleanPair).has(emp.id))) {
+        showToast('Нельзя объединить в пару руководителя и его подчинённого');
+        return;
+      }
+      syncEmployeePairLocally(emp.id, cleanPair);
+      const updated = employees.find((x) => x.id === emp.id);
+      if (updated) updated.updated = new Date().toLocaleDateString('ru-RU');
+      saveLocal();
+      render();
+      const partnerObj = cleanPair ? employees.find((x) => x.id === cleanPair) : null;
+      showToast(partnerObj ? `Тандем: ${emp.name} ⇄ ${partnerObj.name}` : `Пара для ${emp.name} разъединена`);
+      if (updated) {
+        await postToServiceSheet({ action: 'updateEmployee', record: updated, oldName: emp.name, employee: updated, cascadeSections: [] });
+      }
+    }
+
     async function updateEmployeeManagerQuick(empId, newManagerId) {
       const emp = (employees || []).find((x) => x.id === empId);
       if (!emp) return;
-      if (!canScopeEdit('employees', emp.id, emp.name)) {
+      if (!canScopeEdit('employees', emp.id, emp.name) && !canAccessStructure()) {
         showToast('Нет прав на изменение этого сотрудника');
         return;
       }
@@ -1385,6 +1500,15 @@
         mgrSel.innerHTML = '<option value="">— Не указан —</option>' + opts.map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}${x.role ? ` (${escapeHtml(x.role)})` : ''}</option>`).join('');
         mgrSel.value = emp ? (emp.manager_id || '') : (presetManagerId || '');
       }
+      const pairSel = document.getElementById('employeePair');
+      if (pairSel) {
+        const curId = emp ? emp.id : '';
+        const blockedIds = curId ? getEmployeeDescendantIds(curId) : new Set();
+        const opts = (employees || []).filter((x) => x && x.id !== curId && !blockedIds.has(x.id) && String(x.status || '').toLowerCase() !== 'уволен')
+          .slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru'));
+        pairSel.innerHTML = '<option value="">— Нет пары —</option>' + opts.map((x) => `<option value="${escapeHtml(x.id)}">${escapeHtml(x.name)}${x.role ? ` (${escapeHtml(x.role)})` : ''}</option>`).join('');
+        pairSel.value = emp ? (emp.pair_id || '') : '';
+      }
       employeeBackdrop.classList.add('open'); document.getElementById('employeeName').focus();
     }
     function closeEmployeeDrawer() { employeeBackdrop.classList.remove('open'); }
@@ -1431,9 +1555,11 @@
         phone: document.getElementById('employeePhone').value.trim(), email: document.getElementById('employeeEmail').value.trim(),
         status: document.getElementById('employeeStatus').value,
         manager_id: document.getElementById('employeeManager')?.value || '',
+        pair_id: document.getElementById('employeePair')?.value || '',
         updated: new Date().toLocaleDateString('ru-RU')
       };
       employees = isEdit ? employees.map((emp) => (emp.id === id ? record : emp)) : [record, ...employees];
+      syncEmployeePairLocally(id, record.pair_id);
       saveLocal();
       const cascade = isEdit && oldName ? cascadeRenameEmployee(oldName, record.name) : { updatedSections: [], rosterUpdates: [] };
       closeEmployeeDrawer(); render();
@@ -1453,6 +1579,7 @@
       NAV_DATA.forEach((group) => {
         if (activeNavFilter !== 'all' && activeNavFilter !== group.id) return;
         const items = group.items.filter((it) => {
+          if (it.route === '/structure' && !canAccessStructure()) return false;
           if (it.route && ROUTE_TO_SECTION[it.route] && !canRead(ROUTE_TO_SECTION[it.route])) return false;
           return !q || it.title.toLowerCase().includes(q) || group.title.toLowerCase().includes(q);
         });
@@ -1519,19 +1646,55 @@
         return true;
       });
 
+      const sortEmp = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru');
       const byId = new Map();
       visiblePool.forEach((e) => byId.set(e.id, e));
 
-      const childrenMap = new Map();
-      visiblePool.forEach((e) => childrenMap.set(e.id, []));
+      // Symmetric interchangeable pairs (tandem)
+      const pairMap = new Map();
       visiblePool.forEach((e) => {
-        const mid = String(e.manager_id || '').trim();
-        if (mid && mid !== e.id && byId.has(mid)) {
-          childrenMap.get(mid).push(e);
+        const pid = String(e.pair_id || '').trim();
+        if (!pid || pid === e.id || !byId.has(pid)) return;
+        if (!pairMap.has(e.id) && !pairMap.has(pid)) {
+          pairMap.set(e.id, pid);
+          pairMap.set(pid, e.id);
         }
       });
 
-      const sortEmp = (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+      // Choose canonical primary representative for each pair
+      const secondaryToPrimary = new Map();
+      const primaryToPartner = new Map();
+      const processedPairs = new Set();
+      visiblePool.slice().sort(sortEmp).forEach((e) => {
+        if (processedPairs.has(e.id) || !pairMap.has(e.id)) return;
+        const pid = pairMap.get(e.id);
+        const partner = byId.get(pid);
+        if (!partner) return;
+        processedPairs.add(e.id);
+        processedPairs.add(pid);
+        const eHasMgr = Boolean(e.manager_id && e.manager_id !== e.id && e.manager_id !== pid && byId.has(e.manager_id));
+        const pHasMgr = Boolean(partner.manager_id && partner.manager_id !== pid && partner.manager_id !== e.id && byId.has(partner.manager_id));
+        const primary = (!eHasMgr && pHasMgr) ? partner : e;
+        const secondary = primary.id === e.id ? partner : e;
+        primaryToPartner.set(primary.id, secondary);
+        secondaryToPrimary.set(secondary.id, primary.id);
+      });
+
+      const resolveCanonical = (id) => secondaryToPrimary.get(id) || id;
+
+      const childrenMap = new Map();
+      visiblePool.forEach((e) => {
+        if (!secondaryToPrimary.has(e.id)) childrenMap.set(e.id, []);
+      });
+      visiblePool.forEach((e) => {
+        if (secondaryToPrimary.has(e.id)) return; // rendered inside primary's tandem
+        const partner = primaryToPartner.get(e.id);
+        const rawMid = (e.manager_id && byId.has(e.manager_id)) ? e.manager_id : (partner && partner.manager_id && byId.has(partner.manager_id) ? partner.manager_id : '');
+        const parentCanon = rawMid ? resolveCanonical(rawMid) : '';
+        if (parentCanon && parentCanon !== e.id && childrenMap.has(parentCanon)) {
+          childrenMap.get(parentCanon).push(e);
+        }
+      });
       childrenMap.forEach((arr) => arr.sort(sortEmp));
 
       const totalDescCount = new Map();
@@ -1541,48 +1704,56 @@
         stack.add(id);
         let cnt = 0;
         for (const ch of (childrenMap.get(id) || [])) {
-          cnt += 1 + calcDesc(ch.id, stack);
+          const chSize = primaryToPartner.has(ch.id) ? 2 : 1;
+          cnt += chSize + calcDesc(ch.id, stack);
         }
         stack.delete(id);
         totalDescCount.set(id, cnt);
         return cnt;
       };
-      visiblePool.forEach((e) => calcDesc(e.id));
+      childrenMap.forEach((_, id) => calcDesc(id));
 
       const hasFilter = Boolean(q) || employeeObjFilter !== 'ALL';
       const directMatch = new Set();
       const visibleInTree = new Set();
+
+      const markAncestors = (canonId) => {
+        let curId = canonId;
+        const guard = new Set();
+        while (curId && !guard.has(curId)) {
+          guard.add(curId);
+          visibleInTree.add(curId);
+          const curEmp = byId.get(curId);
+          if (!curEmp) break;
+          const partner = primaryToPartner.get(curId);
+          const rawMid = (curEmp.manager_id && byId.has(curEmp.manager_id)) ? curEmp.manager_id : (partner && partner.manager_id && byId.has(partner.manager_id) ? partner.manager_id : '');
+          curId = rawMid ? resolveCanonical(rawMid) : '';
+        }
+      };
 
       visiblePool.forEach((e) => {
         const objOk = employeeObjFilter === 'ALL' || e.obj === employeeObjFilter;
         const qOk = !q || [e.name, e.role, e.obj, e.phone, e.email, e.status].some((v) => String(v || '').toLowerCase().includes(q));
         if (objOk && qOk) {
           directMatch.add(e.id);
-          let cur = e;
-          const guard = new Set();
-          while (cur && !guard.has(cur.id)) {
-            guard.add(cur.id);
-            visibleInTree.add(cur.id);
-            const mid = String(cur.manager_id || '').trim();
-            cur = mid && byId.has(mid) ? byId.get(mid) : null;
-          }
+          markAncestors(resolveCanonical(e.id));
         }
       });
 
-      const allRoots = visiblePool.filter((e) => {
-        const mid = String(e.manager_id || '').trim();
-        return !mid || mid === e.id || !byId.has(mid);
+      const canonicalPool = visiblePool.filter((e) => !secondaryToPrimary.has(e.id));
+      const allRoots = canonicalPool.filter((e) => {
+        const partner = primaryToPartner.get(e.id);
+        const rawMid = (e.manager_id && byId.has(e.manager_id)) ? e.manager_id : (partner && partner.manager_id && byId.has(partner.manager_id) ? partner.manager_id : '');
+        const parentCanon = rawMid ? resolveCanonical(rawMid) : '';
+        return !parentCanon || parentCanon === e.id || !childrenMap.has(parentCanon);
       }).sort(sortEmp);
 
-      const treeRoots = allRoots.filter((e) => (childrenMap.get(e.id) || []).length > 0 && (!hasFilter || visibleInTree.has(e.id)));
-      const unassigned = allRoots.filter((e) => (childrenMap.get(e.id) || []).length === 0 && (!hasFilter || directMatch.has(e.id)));
+      const treeRoots = allRoots.filter((e) => ((childrenMap.get(e.id) || []).length > 0 || primaryToPartner.has(e.id)) && (!hasFilter || visibleInTree.has(e.id)));
+      const unassigned = allRoots.filter((e) => (childrenMap.get(e.id) || []).length === 0 && !primaryToPartner.has(e.id) && (!hasFilter || directMatch.has(e.id)));
 
       const activePool = visiblePool.filter((e) => String(e.status || '').toLowerCase() !== 'уволен');
-      const linkedCount = visiblePool.filter((e) => {
-        const mid = String(e.manager_id || '').trim();
-        return (mid && byId.has(mid)) || (childrenMap.get(e.id) || []).length > 0;
-      }).length;
-      const unassignedAllCount = allRoots.filter((e) => (childrenMap.get(e.id) || []).length === 0).length;
+      const unassignedAllCount = allRoots.filter((e) => (childrenMap.get(e.id) || []).length === 0 && !primaryToPartner.has(e.id)).length;
+      const linkedCount = Math.max(0, visiblePool.length - unassignedAllCount);
 
       const activeForSelect = (employees || [])
         .filter((x) => x && x.id && String(x.status || '').toLowerCase() !== 'уволен')
@@ -1591,47 +1762,50 @@
       const buildManagerSelect = (emp, cls = 'org-mgr-select') => {
         const blocked = getEmployeeDescendantIds(emp.id);
         blocked.add(emp.id);
+        if (emp.pair_id) blocked.add(emp.pair_id);
         const curMgr = String(emp.manager_id || '').trim();
         const opts = activeForSelect
           .filter((x) => !blocked.has(x.id))
           .map((x) => `<option value="${escapeHtml(x.id)}" ${x.id === curMgr ? 'selected' : ''}>${escapeHtml(x.name)}${x.role ? ` — ${escapeHtml(x.role)}` : ''}</option>`)
           .join('');
-        return `<select class="${cls}" data-tree-mgr="${escapeHtml(emp.id)}" title="Непосредственный руководитель"><option value="">— Без руководителя —</option>${opts}</select>`;
+        return `<select class="${cls}" data-tree-mgr="${escapeHtml(emp.id)}" title="Непосредственный руководитель"><option value="">Руководитель ▾</option>${opts}</select>`;
       };
 
-      const renderChartCard = (emp, level, showCollapseBtn = false, isCollapsed = false, allKidsCount = 0, totalSub = 0) => {
+      const renderChartCard = (emp, level, showCollapseBtn = false, isCollapsed = false, allKidsCount = 0, totalSub = 0, inTandem = false) => {
         const isDismissed = String(emp.status || '').toLowerCase() === 'уволен';
-        const rowCanEdit = canScopeEdit('employees', emp.id, emp.name);
+        const rowCanEdit = fullEdit || canScopeEdit('employees', emp.id, emp.name);
         const dimmed = hasFilter && !directMatch.has(emp.id);
         const lvlClass = `level-${Math.min(level, 3)}`;
-        const subBadge = allKidsCount > 0
-          ? `<span class="org-sub-count" title="Прямых подчинённых / всего в ветке">${allKidsCount}${totalSub > allKidsCount ? ` / ${totalSub}` : ''}</span>`
+        const objCls = objBadgeClass(emp.obj);
+        const initials = getEmployeeInitials(emp.name);
+        const subPill = (!inTandem && totalSub > 0)
+          ? `<span class="oc-branch-pill" title="Всего подчинённых в ветке">${totalSub} в ветке</span>`
           : '';
-        const controlsHtml = (rowCanEdit || fullEdit) ? `
-          <div class="oc-card-controls">
-            ${rowCanEdit ? buildManagerSelect(emp, 'oc-mgr-select') : ''}
-            <div class="oc-card-btns">
-              ${fullEdit ? `<button type="button" class="btn btn-ghost btn-sm" data-tree-add-sub="${escapeHtml(emp.id)}" title="Добавить подчинённого">+ Подч.</button>` : ''}
-              ${rowCanEdit ? `<button type="button" class="btn btn-ghost btn-sm" data-edit-emp="${escapeHtml(emp.id)}" title="Редактировать карточку">Ред.</button>` : ''}
-            </div>
-          </div>` : '';
-        const collapseBtnHtml = showCollapseBtn && allKidsCount > 0
+        const footHtml = `
+          <div class="oc-card-foot">
+            <span class="badge-obj ${objCls}">${escapeHtml(emp.obj || '—')}</span>
+            ${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}
+            ${subPill}
+            ${fullEdit ? `<button type="button" class="oc-inline-btn" data-tree-add-sub="${escapeHtml(emp.id)}" title="Добавить подчинённого">+ Подч.</button>` : ''}
+            ${rowCanEdit ? `<button type="button" class="oc-inline-btn" data-edit-emp="${escapeHtml(emp.id)}" title="Редактировать карточку / напарника">✎ Ред.</button>` : ''}
+          </div>`;
+        const mgrRowHtml = rowCanEdit ? `<div class="oc-card-mgr-row">${buildManagerSelect(emp, 'oc-mgr-select')}</div>` : '';
+        const collapseBtnHtml = (!inTandem && showCollapseBtn && allKidsCount > 0)
           ? `<button type="button" class="oc-collapse-btn" data-tree-toggle="${escapeHtml(emp.id)}" title="${isCollapsed ? 'Развернуть ветку' : 'Свернуть ветку'}">${isCollapsed ? `▸ Показать (${totalSub})` : '▾ Свернуть'}</button>`
           : '';
 
         return `
           <div class="oc-card ${lvlClass} ${isDismissed ? 'dismissed' : ''} ${dimmed ? 'is-dimmed' : ''}" data-node-id="${escapeHtml(emp.id)}" ${fullEdit ? 'draggable="true"' : ''}>
-            <div class="oc-card-head">
-              <div class="oc-card-badges">
-                <span class="badge-obj ${objBadgeClass(emp.obj)}">${escapeHtml(emp.obj || '—')}</span>
-                ${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}
-                ${subBadge}
+            <div class="oc-card-main">
+              <div class="oc-avatar ${objCls}">${escapeHtml(initials)}</div>
+              <div class="oc-card-title-wrap">
+                <div class="oc-card-name">${highlight(emp.name, q)}</div>
+                <div class="oc-card-role">${highlight(emp.role || 'Должность не указана', q)}</div>
               </div>
               ${fullEdit ? '<span class="oc-drag-dots" title="Перетащите на руководителя">⋮⋮</span>' : ''}
             </div>
-            <div class="oc-card-name">${highlight(emp.name, q)}</div>
-            <div class="oc-card-role">${highlight(emp.role || 'Должность не указана', q)}</div>
-            ${controlsHtml}
+            ${footHtml}
+            ${mgrRowHtml}
             ${collapseBtnHtml}
           </div>`;
       };
@@ -1639,27 +1813,50 @@
       const renderChartBranch = (emp, level, pathGuard = new Set()) => {
         if (pathGuard.has(emp.id)) return '';
         pathGuard.add(emp.id);
+        const partner = primaryToPartner.get(emp.id);
         const kids = (childrenMap.get(emp.id) || []).filter((ch) => !hasFilter || visibleInTree.has(ch.id));
         const allKidsCount = (childrenMap.get(emp.id) || []).length;
         const totalSub = totalDescCount.get(emp.id) || 0;
         const isCollapsed = !hasFilter && collapsedTreeNodes.has(emp.id);
-        const cardHtml = renderChartCard(emp, level, true, isCollapsed, allKidsCount, totalSub);
+
+        let nodeHtml = '';
+        if (partner) {
+          const leftCard = renderChartCard(emp, level, false, false, 0, 0, true);
+          const rightCard = renderChartCard(partner, level, false, false, 0, 0, true);
+          const tandemCollapse = allKidsCount > 0
+            ? `<button type="button" class="oc-collapse-btn" data-tree-toggle="${escapeHtml(emp.id)}">${isCollapsed ? `▸ Показать общих подчинённых (${totalSub})` : `▾ Свернуть (${totalSub} в ветке)`}</button>`
+            : '';
+          nodeHtml = `
+            <div class="oc-tandem" data-tandem-primary="${escapeHtml(emp.id)}">
+              <div class="oc-tandem-label">⇄ Взаимозаменяемые руководители (общие подчинённые)</div>
+              <div class="oc-tandem-row">
+                ${leftCard}
+                <button type="button" class="oc-tandem-swap" ${fullEdit ? `data-unpair-emp="${escapeHtml(emp.id)}" title="Разъединить взаимозаменяемую пару"` : 'disabled title="Взаимозаменяемые руководители"'}>⇄</button>
+                ${rightCard}
+              </div>
+              ${tandemCollapse}
+            </div>`;
+        } else {
+          nodeHtml = renderChartCard(emp, level, true, isCollapsed, allKidsCount, totalSub, false);
+        }
+
         const childrenHtml = kids.length > 0
           ? `<ul>${kids.map((ch) => renderChartBranch(ch, level + 1, new Set(pathGuard))).join('')}</ul>`
           : '';
-        return `<li class="${isCollapsed ? 'collapsed' : ''}" data-branch-id="${escapeHtml(emp.id)}">${cardHtml}${childrenHtml}</li>`;
+        return `<li class="${isCollapsed ? 'collapsed' : ''}" data-branch-id="${escapeHtml(emp.id)}">${nodeHtml}${childrenHtml}</li>`;
       };
 
       const renderNode = (emp, level, pathGuard = new Set()) => {
         if (pathGuard.has(emp.id)) return '';
         pathGuard.add(emp.id);
+        const partner = primaryToPartner.get(emp.id);
         const kids = (childrenMap.get(emp.id) || []).filter((ch) => !hasFilter || visibleInTree.has(ch.id));
         const allKidsCount = (childrenMap.get(emp.id) || []).length;
         const totalSub = totalDescCount.get(emp.id) || 0;
         const isCollapsed = !hasFilter && collapsedTreeNodes.has(emp.id);
         const isDismissed = String(emp.status || '').toLowerCase() === 'уволен';
-        const rowCanEdit = canScopeEdit('employees', emp.id, emp.name);
-        const dimmed = hasFilter && !directMatch.has(emp.id);
+        const rowCanEdit = fullEdit || canScopeEdit('employees', emp.id, emp.name);
+        const dimmed = hasFilter && !directMatch.has(emp.id) && (!partner || !directMatch.has(partner.id));
         const lvlClass = level === 0 ? 'is-root' : `level-${Math.min(level, 3)}`;
 
         const toggleHtml = allKidsCount > 0
@@ -1670,11 +1867,16 @@
           ? `<span class="org-sub-count" title="Прямых подчинённых / всего в ветке">${allKidsCount}${totalSub > allKidsCount ? ` / ${totalSub}` : ''}</span>`
           : '';
 
+        const pairPill = partner
+          ? `<span class="oc-pair-badge">⇄ В паре: ${highlight(partner.name, q)}</span>`
+          : '';
+
         const controlsHtml = (rowCanEdit || fullEdit) ? `
           <div class="org-node-controls">
             ${rowCanEdit ? buildManagerSelect(emp, 'org-mgr-select') : ''}
             ${fullEdit ? `<button type="button" class="btn btn-ghost btn-sm" data-tree-add-sub="${escapeHtml(emp.id)}" title="Добавить подчинённого">+ Подч.</button>` : ''}
             ${rowCanEdit ? `<button type="button" class="btn btn-ghost btn-sm" data-edit-emp="${escapeHtml(emp.id)}" title="Открыть карточку сотрудника">Ред.</button>` : ''}
+            ${(partner && rowCanEdit) ? `<button type="button" class="btn btn-ghost btn-sm" data-edit-emp="${escapeHtml(partner.id)}" title="Карточка напарника">Ред. нап.</button>` : ''}
           </div>` : '';
 
         const childrenHtml = kids.length > 0
@@ -1691,6 +1893,7 @@
                     <span class="org-node-name">${highlight(emp.name, q)}</span>
                     <span class="badge-obj ${objBadgeClass(emp.obj)}">${escapeHtml(emp.obj || '—')}</span>
                     ${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}
+                    ${pairPill}
                     ${subBadge}
                   </div>
                   <div class="org-node-role">${highlight(emp.role || 'Должность не указана', q)}</div>
@@ -1702,38 +1905,45 @@
           </div>`;
       };
 
+      const renderUnassignedCompactCard = (u) => {
+        const objCls = objBadgeClass(u.obj);
+        const initials = getEmployeeInitials(u.name);
+        const rowCanEdit = fullEdit || canScopeEdit('employees', u.id, u.name);
+        return `
+          <div class="oc-unassigned-item" data-node-id="${escapeHtml(u.id)}" ${fullEdit ? 'draggable="true"' : ''}>
+            <div class="oc-card-main">
+              <div class="oc-avatar ${objCls}">${escapeHtml(initials)}</div>
+              <div class="oc-card-title-wrap">
+                <div class="oc-card-name">${highlight(u.name, q)}</div>
+                <div class="oc-card-role">${highlight(u.role || '—', q)}</div>
+              </div>
+              ${fullEdit ? '<span class="oc-drag-dots" title="Перетащите на руководителя">⋮⋮</span>' : ''}
+            </div>
+            ${rowCanEdit ? `<div class="oc-card-mgr-row">${buildManagerSelect(u, 'oc-mgr-select')}<button type="button" class="oc-inline-btn" data-edit-emp="${escapeHtml(u.id)}" title="Редактировать">✎</button></div>` : ''}
+          </div>`;
+      };
+
       const hasAnyTree = treeRoots.length > 0;
       const totalMatched = hasFilter ? directMatch.size : visiblePool.length;
       const isChart = structureViewMode === 'chart';
 
       const treeBodyHtml = hasAnyTree
         ? (isChart
-          ? `<div class="oc-canvas" id="ocCanvas"><div class="oc-stage" id="ocStage" style="zoom:${(structureZoom / 100).toFixed(2)};">${treeRoots.map((r) => `<ul class="oc-tree">${renderChartBranch(r, 0)}</ul>`).join('')}</div></div>`
+          ? `<div class="oc-canvas" id="ocCanvas"><div class="oc-canvas-top"><span class="oc-stat-chip">Сотрудников: <strong>${activePool.length}</strong></span><span class="oc-stat-chip">В дереве: <strong>${linkedCount}</strong></span><span class="oc-stat-chip">Не распределены: <strong>${unassignedAllCount}</strong></span></div><div class="oc-stage" id="ocStage" style="zoom:${(structureZoom / 100).toFixed(2)};">${treeRoots.map((r) => `<ul class="oc-tree">${renderChartBranch(r, 0)}</ul>`).join('')}</div></div>`
           : `<div class="org-section-title">Дерево подчинённости</div><div class="org-tree-list">${treeRoots.map((r) => renderNode(r, 0)).join('')}</div>`)
         : '';
 
       const unassignedHtml = unassigned.length > 0
         ? (isChart
-          ? `<div class="oc-unassigned-tray"><div class="org-section-title" style="margin-top:0;">Не распределены в дереве (${unassigned.length})</div><div class="oc-unassigned-grid">${unassigned.map((u) => renderChartCard(u, 0, false, false, 0, 0)).join('')}</div></div>`
+          ? `<div class="oc-unassigned-tray"><div class="org-section-title" style="margin-top:0;">Не распределены в дереве (${unassigned.length})</div><div class="oc-unassigned-grid">${unassigned.map(renderUnassignedCompactCard).join('')}</div></div>`
           : `<div class="org-section-title">Не распределены в дереве (${unassigned.length})</div><div class="org-unassigned-grid">${unassigned.map((u) => renderNode(u, 0)).join('')}</div>`)
         : '';
 
       return {
         matchedCount: totalMatched,
         html: `
-          <div class="org-summary-bar">
-            <div class="org-summary-stats">
-              <span class="org-stat-pill">Сотрудников: ${activePool.length}</span>
-              <span class="org-stat-pill accent">В дереве: ${linkedCount}</span>
-              ${unassignedAllCount > 0 ? `<span class="org-stat-pill warn">Не распределены: ${unassignedAllCount}</span>` : '<span class="org-stat-pill accent">Все распределены</span>'}
-            </div>
-            <div class="org-summary-actions">
-              ${(isChart && hasAnyTree) ? `<div class="oc-zoom-bar"><button type="button" id="ocZoomOutBtn" title="Уменьшить масштаб">−</button><button type="button" id="ocZoomResetBtn" title="Сбросить масштаб 100%">${structureZoom}%</button><button type="button" id="ocZoomInBtn" title="Увеличить масштаб">+</button></div>` : ''}
-              ${hasAnyTree ? '<button type="button" class="btn btn-ghost btn-sm" id="orgExpandAllBtn">Развернуть всё</button><button type="button" class="btn btn-ghost btn-sm" id="orgCollapseAllBtn">Свернуть ветки</button>' : ''}
-            </div>
-          </div>
           ${fullEdit ? `<div class="org-drop-root" id="orgDropRootZone">Перетащите карточку сюда, чтобы снять руководителя (сделать верхним уровнем)</div>` : ''}
-          ${(!hasAnyTree && unassigned.length > 0) ? `<div class="org-hint-banner">Связи подчинённости пока не заданы. Выберите руководителя в выпадающем списке на карточке любого сотрудника${fullEdit ? ' или перетащите карточку сотрудника мышкой на карточку его руководителя' : ''} — графическая оргсхема построится автоматически.</div>` : ''}
+          ${(!hasAnyTree && unassigned.length > 0) ? `<div class="org-hint-banner">Связи подчинённости пока не заданы. Выберите руководителя в выпадающем списке на карточке${fullEdit ? ', перетащите карточку на руководителя мышкой или объедините двух руководителей в пару через «✎ Ред.» → «Взаимозаменяемый руководитель»' : ''} — графическая оргсхема построится автоматически.</div>` : ''}
           ${treeBodyHtml}
           ${unassignedHtml}
         `
@@ -1747,6 +1957,15 @@
           if (collapsedTreeNodes.has(id)) collapsedTreeNodes.delete(id);
           else collapsedTreeNodes.add(id);
           render();
+        });
+      });
+      appEl.querySelectorAll('[data-unpair-emp]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const emp = (employees || []).find((x) => x.id === btn.dataset.unpairEmp);
+          if (!emp) return;
+          if (confirm(`Разъединить взаимозаменяемую пару для «${emp.name}»?`)) {
+            updateEmployeePairQuick(emp.id, '');
+          }
         });
       });
       document.getElementById('ocZoomOutBtn')?.addEventListener('click', () => {
@@ -1834,19 +2053,21 @@
     }
 
     function renderStructure(q) {
-      if (!canRead('employees')) { renderForbidden('ОП СПб — Структура ОП СПб'); return; }
-      const fullEdit = canEdit('employees');
+      if (!canAccessStructure()) {
+        renderForbidden('Структура ОП СПб', 'Раздел «Структура ОП СПб» доступен только заместителю генерального директора и администратору.');
+        return;
+      }
+      const fullEdit = canEdit('employees') || canAccessStructure();
       pageTitle.textContent = 'Структура ОП СПб';
       backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
       headerExtraActions.innerHTML = `<button class="btn btn-ghost" id="gotoEmployeesListBtn" type="button">Список сотрудников</button>${fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : ''}`;
       document.getElementById('gotoEmployeesListBtn')?.addEventListener('click', () => navigate('/employees'));
       document.getElementById('addEmployeeBtn')?.addEventListener('click', () => openEmployeeDrawer(null));
       const dismissedCount = employees.filter((e) => String(e.status || '').toLowerCase() === 'уволен').length;
-      const toolbarHtml = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><div class="emp-toolbar-right"><div class="ts-seg"><button type="button" class="${structureViewMode === 'chart' ? 'active' : ''}" data-struct-view="chart">Схема</button><button type="button" class="${structureViewMode === 'list' ? 'active' : ''}" data-struct-view="list">Список</button></div><span class="contact-meta" id="empShownCounter"></span></div></div>`;
+      const isChart = structureViewMode === 'chart';
+      const toolbarHtml = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><div class="emp-toolbar-right"><div class="ts-seg"><button type="button" class="${isChart ? 'active' : ''}" data-struct-view="chart">Схема</button><button type="button" class="${!isChart ? 'active' : ''}" data-struct-view="list">Список</button></div>${isChart ? `<div class="oc-zoom-bar"><button type="button" id="ocZoomOutBtn" title="Уменьшить масштаб">−</button><button type="button" id="ocZoomResetBtn" title="Сбросить масштаб 100%">${structureZoom}%</button><button type="button" id="ocZoomInBtn" title="Увеличить масштаб">+</button></div>` : ''}<button type="button" class="btn btn-ghost btn-sm" id="orgExpandAllBtn">Развернуть всё</button><button type="button" class="btn btn-ghost btn-sm" id="orgCollapseAllBtn">Свернуть ветки</button></div></div>`;
       const treeRes = renderEmployeeTreeHtml(q, fullEdit);
       appEl.innerHTML = toolbarHtml + treeRes.html;
-      const cntEl = document.getElementById('empShownCounter');
-      if (cntEl) cntEl.textContent = `Показано: ${treeRes.matchedCount}`;
       emptyState.classList.toggle('visible', treeRes.matchedCount === 0);
       bindEmployeeTreeEvents(fullEdit);
       appEl.querySelectorAll('[data-emp-obj]').forEach((b) => b.addEventListener('click', () => { employeeObjFilter = b.dataset.empObj; render(); }));
@@ -1860,7 +2081,7 @@
       const fullEdit = canEdit('employees');
       pageTitle.textContent = 'ОП СПб — Список сотрудников';
       backBtn.style.display = 'inline-flex'; mobileTabs.style.display = 'none';
-      headerExtraActions.innerHTML = `<button class="btn btn-ghost" id="gotoStructureBtn" type="button">Структура ОП СПб</button>${fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : ''}`;
+      headerExtraActions.innerHTML = `${canAccessStructure() ? `<button class="btn btn-ghost" id="gotoStructureBtn" type="button">Структура ОП СПб</button>` : ''}${fullEdit ? `<button class="btn btn-primary" id="addEmployeeBtn" type="button">+ Добавить сотрудника</button>` : ''}`;
       document.getElementById('gotoStructureBtn')?.addEventListener('click', () => navigate('/structure'));
       document.getElementById('addEmployeeBtn')?.addEventListener('click', () => openEmployeeDrawer(null));
       const dismissedCount = employees.filter((e) => String(e.status || '').toLowerCase() === 'уволен').length;
@@ -1870,7 +2091,7 @@
         if (!showDismissedEmployees && isDismissed) return false;
         return (employeeObjFilter === 'ALL' || e.obj === employeeObjFilter) && (!q || [e.name, e.role, e.obj, e.phone, e.email, e.status].some((v) => String(v || '').toLowerCase().includes(q)));
       });
-      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><span class="contact-meta">Показано: ${filtered.length}</span></div><div class="contacts-grid">${filtered.map((e) => { const isDismissed = String(e.status || '').toLowerCase() === 'уволен'; const rowCanEdit = canScopeEdit('employees', e.id, e.name); const mgr = e.manager_id ? empById.get(e.manager_id) : null; return `<article class="contact-card ${isDismissed ? 'dismissed' : ''}"><div class="contact-top"><div class="contact-org">${highlight(e.name, q)}</div><div class="badge-group">${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}<span class="badge-obj ${objBadgeClass(e.obj)}">${escapeHtml(e.obj || '—')}</span></div></div><div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div>${mgr ? `<div class="contact-meta">Руководитель: <strong style="color:var(--teal-dark)">${escapeHtml(mgr.name)}</strong></div>` : ''}<div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(e.email, q)}</div>${(rowCanEdit || fullEdit) ? `<div class="contact-actions">${rowCanEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button>` : ''}${fullEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button>` : ''}</div>` : ''}</article>`; }).join('')}</div>`;
+      appEl.innerHTML = `<div class="contacts-toolbar"><div class="pill-group">${['ALL','Офис СПб','Офис МСК','СПбГАСУ','СПбГМТУ'].map((o) => `<button class="pill ${employeeObjFilter === o ? 'active' : ''}" type="button" data-emp-obj="${o}">${o === 'ALL' ? 'Все' : o}</button>`).join('')}${dismissedCount > 0 ? `<button class="pill ${showDismissedEmployees ? 'active' : ''}" type="button" id="toggleDismissedBtn">Уволенные (${dismissedCount})</button>` : ''}</div><span class="contact-meta">Показано: ${filtered.length}</span></div><div class="contacts-grid">${filtered.map((e) => { const isDismissed = String(e.status || '').toLowerCase() === 'уволен'; const rowCanEdit = canScopeEdit('employees', e.id, e.name); const mgr = e.manager_id ? empById.get(e.manager_id) : null; const pair = e.pair_id ? empById.get(e.pair_id) : null; return `<article class="contact-card ${isDismissed ? 'dismissed' : ''}"><div class="contact-top"><div class="contact-org">${highlight(e.name, q)}</div><div class="badge-group">${isDismissed ? '<span class="badge-obj dismissed">уволен</span>' : ''}<span class="badge-obj ${objBadgeClass(e.obj)}">${escapeHtml(e.obj || '—')}</span></div></div><div class="contact-meta">Должность: <strong style="color:var(--text)">${highlight(e.role || '—', q)}</strong></div>${mgr ? `<div class="contact-meta">Руководитель: <strong style="color:var(--teal-dark)">${escapeHtml(mgr.name)}</strong></div>` : ''}${pair ? `<div class="contact-meta">В паре (взаимозаменяемые): <strong style="color:var(--teal-mid)">⇄ ${escapeHtml(pair.name)}</strong></div>` : ''}<div class="contact-value">Телефон: ${renderPhoneLinks(e.phone, q)}</div><div class="contact-value">Email: ${renderEmailLinks(e.email, q)}</div>${(rowCanEdit || fullEdit) ? `<div class="contact-actions">${rowCanEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-edit-emp="${escapeHtml(e.id)}">Редактировать</button>` : ''}${fullEdit ? `<button class="btn btn-ghost btn-sm" type="button" data-del-emp="${escapeHtml(e.id)}">Удалить</button>` : ''}</div>` : ''}</article>`; }).join('')}</div>`;
       emptyState.classList.toggle('visible', filtered.length === 0);
       appEl.querySelectorAll('[data-emp-obj]').forEach((b) => b.addEventListener('click', () => { employeeObjFilter = b.dataset.empObj; render(); }));
       document.getElementById('toggleDismissedBtn')?.addEventListener('click', () => { showDismissedEmployees = !showDismissedEmployees; render(); });
