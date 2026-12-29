@@ -1,5 +1,5 @@
-// sw.js — Service Worker для адаптивной PWA «Подручный ПТО»
-const CACHE_NAME = 'podruchny-pto-pwa-v1.5.0';
+// sw.js вЂ” Service Worker РґР»СЏ Р°РґР°РїС‚РёРІРЅРѕР№ PWA В«РџРѕРґСЂСѓС‡РЅС‹Р№ РџРўРћВ»
+const CACHE_NAME = 'podruchny-pto-pwa-v1.5.1';
 const APP_SHELL = [
   './',
   './index.html',
@@ -35,12 +35,12 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  // API-запросы к Google Apps Script никогда не кэшируем в SW (паспорта лежат в IndexedDB)
+  // API-Р·Р°РїСЂРѕСЃС‹ Рє Google Apps Script РЅРёРєРѕРіРґР° РЅРµ РєСЌС€РёСЂСѓРµРј РІ SW (РїР°СЃРїРѕСЂС‚Р° Р»РµР¶Р°С‚ РІ IndexedDB)
   if (url.origin !== self.location.origin) {
     return;
   }
 
-  // Для HTML/JS/CSS: Network-first с мгновенным фолбэком на кэш (чтобы обновления приходили сразу)
+  // Р”Р»СЏ HTML/JS/CSS: Network-first СЃ РјРіРЅРѕРІРµРЅРЅС‹Рј С„РѕР»Р±СЌРєРѕРј РЅР° РєСЌС€ (С‡С‚РѕР±С‹ РѕР±РЅРѕРІР»РµРЅРёСЏ РїСЂРёС…РѕРґРёР»Рё СЃСЂР°Р·Сѓ)
   event.respondWith(
     fetch(req)
       .then((resp) => {
