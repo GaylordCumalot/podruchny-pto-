@@ -197,6 +197,7 @@
     deferredInstallPrompt: null,
     invitesAdmin: {
       data: null,
+      navStaff: null,
       filter: 'active',
       query: ''
     },
@@ -375,6 +376,7 @@
     state.kbByObj = {};
     state.chatsByObj = {};
     state.invitesAdmin.data = null;
+    state.invitesAdmin.navStaff = null;
     try {
       Object.values(STORAGE_KEYS).forEach((k) => {
         if (k !== STORAGE_KEYS.INSTALL_DISMISSED && k !== STORAGE_KEYS.DEVICE_ID) {
@@ -2488,10 +2490,140 @@
     return null;
   }
 
+  // ---------- Сотрудники ПТО из Навигатора (чтение через шлюз, без телефонов/e-mail) ----------
+  async function fetchNavigatorStaff(force = false) {
+    if (state.invitesAdmin.navStaff && !force) return state.invitesAdmin.navStaff;
+    if (!state.session?.token) return null;
+    const res = await gasPost({ action: 'invite_admin_navigator_staff', token: state.session.token }, 30000);
+    state.invitesAdmin.navStaff = res || null;
+    return res;
+  }
+
+  function navStaffStatusChip(s) {
+    if (s.is_master) return '<span class="pwa-inv-badge ok">👑 мастер</span>';
+    if (s.has_active_invite) return '<span class="pwa-inv-badge ok">ключ выдан</span>';
+    if (s.invite_status === 'revoked') return '<span class="pwa-inv-badge revoked">отозван</span>';
+    return '<span class="pwa-inv-badge full">нет ключа</span>';
+  }
+
+  async function openNavigatorStaffModal() {
+    openModal('Сотрудники ПТО из Навигатора', `<p style="font-size:13px;color:#64748B;">Загружаю список из Навигатора...</p>`, [
+      { label: 'Закрыть', cls: 'btn-light btn-sm', onClick: closeModal }
+    ]);
+    let res = null;
+    try {
+      res = await fetchNavigatorStaff(true);
+    } catch (e) {
+      res = { ok: false, message: e.message };
+    }
+    renderNavigatorStaffModal(res);
+  }
+
+  function renderNavigatorStaffModal(res) {
+    if (!res || !res.ok) {
+      const needSource = !res || res.error === 'navigator_not_configured' || res.error === 'navigator_no_access' || res.error === 'navigator_no_sheet';
+      const body = `
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:13px;color:#B91C1C;">${esc(res?.message || res?.error || 'Не удалось получить список сотрудников.')}</div>
+          ${needSource ? `
+            <label style="font-size:12.5px;font-weight:700;">Ссылка на базу данных Навигатора (Google Таблица)</label>
+            <input id="navSourceInput" type="text" class="text-input" placeholder="https://docs.google.com/spreadsheets/d/..." autocomplete="off" />
+            <div style="font-size:12px;color:#64748B;">Ссылка сохраняется только на сервере шлюза (ScriptProperties) и не хранится в приложении.</div>` : ''}
+        </div>`;
+      const btns = [{ label: 'Закрыть', cls: 'btn-light btn-sm', onClick: closeModal }];
+      if (needSource) {
+        btns.push({
+          label: 'Подключить',
+          cls: 'btn-yellow btn-sm',
+          onClick: async () => {
+            const src = ($('navSourceInput')?.value || '').trim();
+            if (!src) { showToast('Вставьте ссылку на таблицу'); return; }
+            try {
+              const r = await gasPost({ action: 'invite_admin_set_navigator_source', token: state.session.token, source: src }, 30000);
+              state.invitesAdmin.navStaff = r || null;
+              if (r && r.ok) showToast('Навигатор подключён');
+              renderNavigatorStaffModal(r);
+            } catch (e) {
+              showToast('Ошибка: ' + e.message);
+            }
+          }
+        });
+      }
+      openModal('Сотрудники ПТО из Навигатора', body, btns);
+      return;
+    }
+
+    const staff = Array.isArray(res.staff) ? res.staff : [];
+    const missing = staff.filter((s) => !s.has_active_invite);
+    const body = `
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12.5px;color:#64748B;">Активные сотрудники с должностью «…ПТО» из листа «Сотрудники» Навигатора (уволенные исключены). Всего: ${staff.length}, без ключа: ${missing.length}.</div>
+        ${staff.length ? staff.map((s, i) => `
+          <div class="pwa-dev-row">
+            <div style="min-width:0;">
+              <div class="pwa-dev-title"><span>${esc(s.name)}</span></div>
+              <div class="pwa-dev-meta">${esc(s.role || '')}${s.obj ? ' · ' + esc(s.obj) : ''}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              ${navStaffStatusChip(s)}
+              ${!s.has_active_invite ? `<button class="btn btn-light btn-xs" data-nav-issue="${i}">Выдать</button>` : ''}
+            </div>
+          </div>`).join('') : '<div class="pwa-no-devs">В Навигаторе не найдено активных сотрудников ПТО.</div>'}
+      </div>`;
+
+    const issue = async (names) => {
+      const btns = $('modalFoot')?.querySelectorAll('button') || [];
+      btns.forEach((b) => { b.disabled = true; });
+      try {
+        const r = await gasPost({ action: 'invite_admin_issue_navigator_staff', token: state.session.token, names }, 40000);
+        if (!r || !r.ok) throw new Error(r?.message || r?.error || 'Ошибка выдачи');
+        state.invitesAdmin.data = r;
+        state.invitesAdmin.navStaff = { ok: true, configured: true, staff: r.staff || [] };
+        renderWebInvitesScreen();
+        renderNavigatorStaffModal(state.invitesAdmin.navStaff);
+        showToast(r.created?.length ? `Выдано ключей: ${r.created.length}` : 'Всем уже выданы ключи', 3000);
+      } catch (e) {
+        btns.forEach((b) => { b.disabled = false; });
+        showToast('Ошибка: ' + e.message);
+      }
+    };
+
+    const foot = [{ label: 'Закрыть', cls: 'btn-light btn-sm', onClick: closeModal }];
+    if (missing.length) {
+      foot.push({
+        label: `Выдать всем без ключа (${missing.length})`,
+        cls: 'btn-yellow btn-sm',
+        onClick: () => {
+          if (!confirm(`Выдать именные ключи (${missing.length}): ${missing.map((s) => s.name).join(', ')}?`)) return;
+          issue(missing.map((s) => s.name));
+        }
+      });
+    }
+    openModal('Сотрудники ПТО из Навигатора', body, foot);
+    document.querySelectorAll('[data-nav-issue]').forEach((b) => {
+      b.onclick = () => {
+        const s = staff[parseInt(b.dataset.navIssue, 10)];
+        if (s) issue([s.name]);
+      };
+    });
+  }
+
   function openWebInviteEditorModal(existing = null) {
     const isEdit = Boolean(existing);
+    const navList = Array.isArray(state.invitesAdmin.navStaff?.staff) ? state.invitesAdmin.navStaff.staff : [];
     const body = `
       <div style="display:flex;flex-direction:column;gap:10px;">
+        ${!isEdit ? `
+        <div>
+          <label style="font-size:12.5px;font-weight:700;">Сотрудник ПТО из Навигатора</label>
+          <div style="display:flex;gap:8px;">
+            <select id="webInvNavPick" class="text-input" style="flex:1;">
+              <option value="">${navList.length ? '— выберите сотрудника —' : '— список не загружен —'}</option>
+              ${navList.map((s, i) => `<option value="${i}">${esc(s.name)}${s.has_active_invite ? ' (ключ есть)' : ''}</option>`).join('')}
+            </select>
+            <button class="btn btn-light btn-sm" id="webInvNavLoad" type="button" title="Подтянуть из Навигатора">↻</button>
+          </div>
+        </div>` : ''}
         <div>
           <label style="font-size:12.5px;font-weight:700;">ФИО / Имя сотрудника *</label>
           <input id="webInvName" type="text" class="text-input" placeholder="Иванов Иван Иванович" value="${esc(existing ? existing.name : '')}" />
@@ -2519,6 +2651,42 @@
         </div>
       </div>
     `;
+    setTimeout(() => bindNavPicker(), 0);
+    function bindNavPicker() {
+      const pick = $('webInvNavPick');
+      const load = $('webInvNavLoad');
+      if (pick) {
+        pick.onchange = () => {
+          const list = state.invitesAdmin.navStaff?.staff || [];
+          const s = list[parseInt(pick.value, 10)];
+          if (!s) return;
+          if ($('webInvName')) $('webInvName').value = s.name || '';
+          if ($('webInvRole')) $('webInvRole').value = s.role || 'Инженер ПТО';
+          if ($('webInvNote') && !$('webInvNote').value) $('webInvNote').value = s.obj ? `Навигатор: ${s.obj}` : 'Навигатор';
+        };
+      }
+      if (load) {
+        load.onclick = async () => {
+          load.disabled = true;
+          try {
+            const r = await fetchNavigatorStaff(true);
+            if (!r || !r.ok) {
+              showToast(r?.message || 'Навигатор недоступен — подключите его кнопкой «⇩ Из Навигатора»', 3500);
+              load.disabled = false;
+              return;
+            }
+            const keep = { name: $('webInvName')?.value || '', role: $('webInvRole')?.value || '', note: $('webInvNote')?.value || '' };
+            openWebInviteEditorModal(null);
+            if ($('webInvName')) $('webInvName').value = keep.name;
+            if ($('webInvRole') && keep.role) $('webInvRole').value = keep.role;
+            if ($('webInvNote')) $('webInvNote').value = keep.note;
+          } catch (e) {
+            showToast('Ошибка: ' + e.message);
+            load.disabled = false;
+          }
+        };
+      }
+    }
     openModal(isEdit ? 'Настройка именной ссылки' : 'Новая именная ссылка', body, [
       { label: 'Отмена', cls: 'btn-light btn-sm', onClick: closeModal },
       {
@@ -2611,7 +2779,10 @@
             <h2 class="section-title" style="font-size:16px;">Доступы команды (Веб + ПК • до 3 устр.)</h2>
             <div style="font-size:12.5px;color:#64748B;margin-top:3px;">Единые именные ссылки-приглашения Подручного ПТО</div>
           </div>
-          <button class="btn btn-yellow btn-sm" id="btnWebInvCreate">+ Выдать ссылку</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-light btn-sm" id="btnWebInvNav" title="Сотрудники ПТО из Навигатора">⇩ Из Навигатора</button>
+            <button class="btn btn-yellow btn-sm" id="btnWebInvCreate">+ Выдать ссылку</button>
+          </div>
         </div>
 
         <div class="pwa-inv-toolbar">
@@ -2700,6 +2871,7 @@
     `;
 
     $('btnWebInvCreate').onclick = () => openWebInviteEditorModal(null);
+    $('btnWebInvNav').onclick = () => openNavigatorStaffModal();
     $('btnWebInvRefresh').onclick = async () => {
       await fetchWebAdminInvites(true);
       renderWebInvitesScreen();
